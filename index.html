@@ -315,6 +315,15 @@
     gap: 10px;
     transition: transform 140ms var(--ease), box-shadow 140ms var(--ease), opacity 160ms var(--ease);
   }
+
+  /* Side-by-Side 2-Column Row Layout for New Column Items */
+  .column[data-status="new"] .item {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 12px;
+  }
+
   .item::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 3px; background: var(--border); }
   .column[data-status="new"] .item::before { background: color-mix(in srgb, var(--accent) 45%, var(--border)); }
   .column[data-status="progress"] .item::before { background: color-mix(in srgb, var(--progress) 55%, var(--border)); }
@@ -347,28 +356,25 @@
   .comment-input:focus-visible { outline: none; box-shadow: 0 0 0 4px var(--progress-soft); border-color: color-mix(in srgb, var(--progress) 60%, transparent); }
   .comment-add { flex: 0 0 auto; height: 34px; padding: 0 12px; background: var(--progress-soft); color: var(--progress); font-size: 0.82rem; }
 
-  /* Task Action Buttons */
-  .task-actions { display: flex; justify-content: flex-end; width: 100%; margin-top: 2px; }
-  
-  /* Icon-Only Subtle Delete Button with Large Touch Area */
-  .icon-action-btn {
-    width: 38px;
-    height: 38px;
+  /* Red Accent Borderless Delete Button with High Contrast & Mobile Touch Area */
+  .btn-delete-icon {
+    width: 34px;
+    height: 34px;
     padding: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     border-radius: var(--radius-sm);
-    background: transparent;
-    color: var(--muted);
-    border: 1px solid transparent;
-    transition: background 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
-  }
-  .icon-action-btn svg { width: 16px; height: 16px; stroke-width: 2; }
-  .icon-action-btn:hover {
+    border: none;
     background: var(--danger-soft);
     color: var(--danger);
-    border-color: color-mix(in srgb, var(--danger) 30%, transparent);
+    flex-shrink: 0;
+    transition: background 140ms var(--ease), color 140ms var(--ease);
+  }
+  .btn-delete-icon svg { width: 16px; height: 16px; stroke-width: 2.2; }
+  .btn-delete-icon:hover {
+    background: var(--danger);
+    color: #ffffff;
   }
 
   .item.status-enter { animation: taskEnter 260ms var(--ease); }
@@ -473,7 +479,7 @@
 
     .task-title-button { padding-block: 4px; }
     
-    .icon-action-btn { 
+    .btn-delete-icon { 
       min-width: 44px; 
       min-height: 44px; 
     }
@@ -1044,7 +1050,7 @@
       function createIconDeleteButton(handler) {
         const button = document.createElement("button");
         button.type = "button";
-        button.className = "icon-action-btn";
+        button.className = "btn-delete-icon";
         button.setAttribute("aria-label", "Delete task");
         button.title = "Delete task";
         button.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>`;
@@ -1098,10 +1104,7 @@
         if (task.status === "progress") {
           li.append(buildTimeline(task));
         } else if (task.status === "new") {
-          const actions = document.createElement("div");
-          actions.className = "task-actions";
-          actions.append(createIconDeleteButton(() => removeTask(task.id)));
-          li.append(actions);
+          li.append(createIconDeleteButton(() => removeTask(task.id)));
         }
         return li;
       }
