@@ -123,28 +123,66 @@
   .icon-btn:hover { background: var(--border); }
   .user-chip { color: var(--muted); font-size: 0.82rem; padding-right: 4px; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+  /* Dynamic Hero Section Styling */
   .hero-band {
     flex: 0 0 auto;
-    padding: clamp(16px, 3vw, 26px) clamp(14px, 2.5vw, 28px) clamp(10px, 2vw, 16px);
+    padding: clamp(16px, 3vw, 24px) clamp(14px, 2.5vw, 28px);
     background:
-      radial-gradient(circle at 15% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 55%),
+      radial-gradient(circle at 15% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 60%),
       var(--surface);
     border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .hero-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
   }
   .hero-greeting {
     margin: 0;
-    font-size: clamp(1.05rem, 2.6vw, 1.35rem);
+    font-size: clamp(1.1rem, 2.6vw, 1.4rem);
     font-weight: 750;
     letter-spacing: -0.02em;
     line-height: 1.3;
   }
   .hero-greeting .accent-word { color: var(--accent); }
   .hero-line {
-    margin: 6px 0 0;
+    margin: 4px 0 0;
     color: var(--muted);
     font-size: 0.88rem;
     max-width: 62ch;
     line-height: 1.5;
+  }
+  .hero-progress-container {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .hero-progress-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .hero-progress-bar {
+    width: 100%;
+    height: 8px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .hero-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--progress));
+    border-radius: 999px;
+    transition: width 300ms var(--ease);
   }
 
   .stats-row {
@@ -265,7 +303,7 @@
   .column[data-status="progress"] .pill { background: var(--progress-soft); color: var(--progress); }
   .column[data-status="completed"] .pill { background: var(--done-soft); color: var(--done); }
 
-  .items { list-style: none; margin: 0; padding: 10px; display: grid; gap: 8px; flex: 1; overflow-y: auto; align-content: start; }
+  .items { list-style: none; margin: 0; padding: 10px; display: grid; gap: 12px; flex: 1; overflow-y: auto; align-content: start; }
   .column.drag-over { outline: 2px dashed color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: -6px; }
   .empty-slot { padding: 20px 12px; text-align: center; color: var(--muted); font-size: 0.82rem; border: 1.5px dashed var(--border); border-radius: var(--radius-sm); }
 
@@ -274,9 +312,10 @@
     background: var(--surface-soft);
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
-    padding: 10px 11px 10px 13px;
-    display: grid;
-    gap: 7px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
     transition: transform 140ms var(--ease), box-shadow 140ms var(--ease), opacity 160ms var(--ease);
   }
   .item::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 3px; background: var(--border); }
@@ -295,24 +334,24 @@
   .priority-dot.high { background: var(--danger); }
   .priority-dot.low { background: var(--accent); }
 
-  .meta { color: var(--muted); font-size: 0.78rem; }
+  .meta { color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
   .item.done .title { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1.5px; }
-  .label-chip { display: inline-flex; width: fit-content; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 0.68rem; font-weight: 700; }
+  .label-chip { display: inline-flex; width: fit-content; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 0.68rem; font-weight: 700; margin-top: 4px; }
 
   /* Timeline (comments) */
-  .timeline-wrap { display: grid; gap: 6px; padding-left: 2px; }
+  .timeline-wrap { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; border-top: 1px dashed var(--border); }
   .timeline { position: relative; list-style: none; margin: 0; padding: 0 0 0 16px; display: grid; gap: 10px; }
   .timeline::before { content: ""; position: absolute; left: 4px; top: 4px; bottom: 4px; width: 2px; background: linear-gradient(var(--progress), transparent); opacity: 0.35; }
   .timeline-item { position: relative; color: var(--muted); font-size: 0.8rem; line-height: 1.4; }
   .timeline-item::before { content: ""; position: absolute; left: -16px; top: 3px; width: 8px; height: 8px; border-radius: 50%; background: var(--surface); border: 2px solid var(--progress); }
   .timeline-item .ts { display: block; font-size: 0.68rem; color: color-mix(in srgb, var(--muted) 75%, transparent); margin-top: 2px; }
 
-  .comment-form { display: flex; gap: 7px; }
+  .comment-form { display: flex; gap: 7px; width: 100%; }
   .comment-input { min-width: 0; flex: 1; padding: 7px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.85rem; }
   .comment-input:focus-visible { outline: none; box-shadow: 0 0 0 4px var(--progress-soft); border-color: color-mix(in srgb, var(--progress) 60%, transparent); }
-  .comment-add { flex: 0 0 auto; height: 32px; padding: 0 12px; background: var(--progress-soft); color: var(--progress); font-size: 0.82rem; }
+  .comment-add { flex: 0 0 auto; height: 34px; padding: 0 12px; background: var(--progress-soft); color: var(--progress); font-size: 0.82rem; }
 
-  .task-actions { display: flex; justify-content: flex-end; gap: 7px; }
+  .task-actions { display: flex; justify-content: flex-end; gap: 8px; width: 100%; margin-top: 2px; }
   .action { height: 32px; padding: 0 13px; font-weight: 650; font-size: 0.82rem; }
   .action.delete { background: transparent; color: var(--muted); border: 1px solid var(--border); }
   .action.delete:hover { background: var(--danger-soft); color: var(--danger); }
@@ -410,7 +449,7 @@
     :root { --header-h: 56px; }
     .topbar { padding: 0 14px; }
     .hero-sub { display: none; }
-    .hero-band { padding: 14px 14px 10px; }
+    .hero-band { padding: 14px 14px 12px; }
     .hero-greeting { font-size: 1.08rem; }
     .hero-line { font-size: 0.84rem; }
     .stats-row { padding: 10px 14px; gap: 8px; }
@@ -427,13 +466,23 @@
     .board-wrap { padding: 10px 10px 16px; }
     .board { gap: 10px; }
     .column-head { padding: 11px 12px; }
-    .items { padding: 8px; }
+    .items { padding: 8px; gap: 10px; }
 
-    /* Touch targets: at least 44px tall on every tappable control */
+    /* Touch targets: minimum 44px accessible touch areas */
     .task-title-button { padding-block: 4px; }
     .filter-btn { min-height: 44px; padding-inline: 15px; display: inline-flex; align-items: center; }
-    .task-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .task-actions .action { width: 100%; height: 44px; }
+    
+    /* Fixed mobile task actions spacing bug */
+    .task-actions { 
+      display: flex; 
+      flex-direction: row; 
+      gap: 8px; 
+      width: 100%;
+    }
+    .task-actions .action { 
+      flex: 1; 
+      height: 44px; 
+    }
     .comment-form { flex-direction: column; gap: 8px; }
     .comment-input { min-height: 44px; }
     .comment-add { width: 100%; height: 44px; }
@@ -499,9 +548,23 @@
       </div>
     </header>
 
+    <!-- Enhanced Dynamic Hero Section -->
     <div class="hero-band">
-      <h1 class="hero-greeting" id="hero-greeting">Good day. Let's make progress<span class="accent-word">.</span></h1>
-      <p class="hero-line" id="hero-line">Small, steady steps beat big, sporadic pushes. Pick one task and start.</p>
+      <div class="hero-header-row">
+        <div>
+          <h1 class="hero-greeting" id="hero-greeting">Good day. Let's make progress<span class="accent-word">.</span></h1>
+          <p class="hero-line" id="hero-line">Small, steady steps beat big, sporadic pushes. Pick one task and start.</p>
+        </div>
+      </div>
+      <div class="hero-progress-container">
+        <div class="hero-progress-labels">
+          <span>Overall Completion</span>
+          <span id="hero-progress-text">0%</span>
+        </div>
+        <div class="hero-progress-bar">
+          <div class="hero-progress-fill" id="hero-progress-fill"></div>
+        </div>
+      </div>
     </div>
 
     <div class="stats-row" aria-label="Board stats">
@@ -599,12 +662,6 @@
       onSnapshot, query, orderBy, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // ---------------------------------------------------------------
-    // 1. FIREBASE CONFIG — replace with your project's values.
-    //    Firebase console → Project settings → General → Your apps → SDK setup.
-    //    Also enable Authentication → Sign-in method → Email/Password,
-    //    and create a Firestore database (production or test mode).
-    // ---------------------------------------------------------------
     const firebaseConfig = {
       apiKey: "AIzaSyDjosCVTeoWxuPhoUwKr3bBvJ_PdFtl5DE",
       authDomain: "nexflow-98396.firebaseapp.com",
@@ -636,7 +693,7 @@
     if (!isConfigured) {
       configNote.hidden = false;
       authForm.querySelectorAll("input, button").forEach(el => el.disabled = true);
-      startApp(null); // still boot UI shell so the page isn't blank; board stays empty/local-only
+      startApp(null);
       throw new Error("Firebase not configured — fill in firebaseConfig in index.html.");
     }
 
@@ -644,10 +701,6 @@
     const auth = getAuth(fbApp);
     const db = getFirestore(fbApp);
 
-    // Explicit local persistence: keeps the session alive across tab closes,
-    // browser restarts, and page reloads, until the person taps "Sign out."
-    // (This is the default in most cases, but some browsers/extensions/
-    // privacy modes override it — setting it explicitly makes it reliable.)
     setPersistence(auth, browserLocalPersistence).catch(err => {
       console.warn("Could not set auth persistence:", err);
     });
@@ -656,7 +709,7 @@
     const rememberedEmail = localStorage.getItem(REMEMBERED_EMAIL_KEY);
     if (rememberedEmail) authEmail.value = rememberedEmail;
 
-    let mode = "signin"; // or "signup"
+    let mode = "signin";
     authToggleBtn.addEventListener("click", () => {
       mode = mode === "signin" ? "signup" : "signin";
       authSub.textContent = mode === "signin" ? "Sign in to your board." : "Create an account to get started.";
@@ -723,20 +776,12 @@
         appRoot.hidden = true;
         authScreen.hidden = false;
         if (typeof teardownApp === "function") { teardownApp(); teardownApp = null; }
-        // Keep the remembered email in the field for a fast re-login,
-        // but never keep the password around.
         authPassword.value = "";
         const remembered = localStorage.getItem(REMEMBERED_EMAIL_KEY);
         authEmail.value = remembered || "";
       }
     });
 
-    // =================================================================
-    // App logic — runs once per signed-in session. Returns a teardown
-    // function that unsubscribes listeners and clears in-memory state,
-    // so switching accounts in the same tab never leaks the old user's
-    // tasks or a stale Firestore subscription.
-    // =================================================================
     function startApp(fb) {
       const composer = document.getElementById("composer");
       const taskTitle = document.getElementById("task-title");
@@ -756,6 +801,8 @@
       const heroDate = document.getElementById("hero-date");
       const heroGreeting = document.getElementById("hero-greeting");
       const heroLine = document.getElementById("hero-line");
+      const heroProgressText = document.getElementById("hero-progress-text");
+      const heroProgressFill = document.getElementById("hero-progress-fill");
       const toast = document.getElementById("toast");
 
       let filter = "all", draggedId = null, selectedTaskId = null, pendingAnimation = null, toastTimer;
@@ -782,28 +829,35 @@
           : hour < 21 ? "Good evening"
           : "Working late";
 
+        const total = tasks.length;
         const activeCountNow = tasks.filter(t => t.status !== "completed").length;
         const doneCountNow = tasks.filter(t => t.status === "completed").length;
         const inProgressNow = tasks.filter(t => t.status === "progress").length;
+        const pct = total === 0 ? 0 : Math.round((doneCountNow / total) * 100);
 
         heroGreeting.innerHTML = `${timeGreeting}. Let's make progress<span class="accent-word">.</span>`;
 
         let line;
-        if (tasks.length === 0) {
+        if (total === 0) {
           line = "A clean board. Add your first task below and get moving.";
         } else if (inProgressNow > 0 && doneCountNow === 0) {
           line = `${inProgressNow} task${inProgressNow === 1 ? "" : "s"} in motion. Keep the momentum going.`;
         } else if (doneCountNow > 0 && activeCountNow === 0) {
           line = "Everything's done. Take a moment, then queue up what's next.";
         } else if (doneCountNow > 0) {
-          line = `${doneCountNow} completed so far today. Small, steady steps beat big, sporadic pushes.`;
+          line = `${doneCountNow} completed so far. ${pct}% of total tasks finished.`;
         } else {
           line = "Small, steady steps beat big, sporadic pushes. Pick one task and start.";
         }
         heroLine.textContent = line;
+        
+        // Update hero progress bar
+        if (heroProgressText && heroProgressFill) {
+          heroProgressText.textContent = `${pct}%`;
+          heroProgressFill.style.width = `${pct}%`;
+        }
       }
 
-      // ---------------- Data layer (Firestore, with local fallback) ----------------
       let tasksCol = null;
       let unsubscribeTasks = null;
       if (online) {
@@ -989,7 +1043,6 @@
           );
           li.append(actions);
         }
-        // completed: no actions, no timeline — just the crossed-out title + meta
         return li;
       }
 
@@ -1039,10 +1092,8 @@
         const visible = filter === "all" ? tasks : tasks.filter(t => t.status === filter);
         visible.forEach(t => grouped[t.status].push(t));
 
-        // New & In progress: oldest -> newest (creation order, new tasks appear at bottom)
         grouped.new.sort((a, b) => a.createdAt - b.createdAt);
         grouped.progress.sort((a, b) => a.createdAt - b.createdAt);
-        // Completed: most recently completed first
         grouped.completed.sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
 
         ["new", "progress", "completed"].forEach(status => {
