@@ -90,17 +90,12 @@
 
   [hidden] { display: none !important; }
 
-  /* Desktop Viewport Shell */
+  /* Fully Fluid Natural Layout Shell */
   #app {
     min-height: 100vh;
     min-height: 100dvh;
     display: flex;
     flex-direction: column;
-    flex: 1;
-  }
-
-  @media (min-width: 861px) {
-    #app { height: 100vh; height: 100dvh; }
   }
 
   .topbar {
@@ -218,15 +213,12 @@
     flex: 0 0 auto;
     display: flex;
     align-items: center;
-    gap: 10px;
     padding: 12px clamp(14px, 2.5vw, 28px);
     border-bottom: 1px solid var(--border);
     background: var(--surface);
-    flex-wrap: nowrap;
   }
   .composer {
-    flex: 1;
-    min-width: 0;
+    width: 100%;
     display: flex;
     gap: 8px;
   }
@@ -252,30 +244,12 @@
     padding: 0 16px;
     height: 38px;
   }
-  .filters {
-    flex: 0 0 auto;
-    display: flex;
-    gap: 6px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .filters::-webkit-scrollbar { display: none; }
-  .filter-btn {
-    flex: 0 0 auto;
-    padding: 7px 13px;
-    border-radius: 999px;
-    background: var(--surface-soft);
-    border: 1px solid var(--border);
-    font-size: 0.82rem;
-    white-space: nowrap;
-    color: var(--text);
-  }
-  .filter-btn.active { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--accent); }
 
-  /* Board Area */
-  .board-wrap { flex: 1; min-height: 0; overflow: auto; padding: 14px clamp(14px, 2.5vw, 28px) 20px; }
+  /* Board Area (Fully Natural Dynamic Height) */
+  .board-wrap {
+    padding: 14px clamp(14px, 2.5vw, 28px) 20px;
+  }
   .board {
-    height: 100%;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 14px;
@@ -287,11 +261,8 @@
     border-radius: var(--radius-lg);
     display: flex;
     flex-direction: column;
-    max-height: 100%;
-    overflow: hidden;
   }
   .column-head {
-    flex: 0 0 auto;
     padding: 13px 15px;
     border-bottom: 1px solid var(--border);
     display: flex;
@@ -310,7 +281,15 @@
   .column[data-status="progress"] .pill { background: var(--progress-soft); color: var(--progress); }
   .column[data-status="completed"] .pill { background: var(--done-soft); color: var(--done); }
 
-  .items { list-style: none; margin: 0; padding: 10px; display: grid; gap: 12px; flex: 1; overflow-y: auto; align-content: start; }
+  /* No sub-scroller inside lists */
+  .items {
+    list-style: none;
+    margin: 0;
+    padding: 10px;
+    display: grid;
+    gap: 12px;
+    align-content: start;
+  }
   .column.drag-over { outline: 2px dashed color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: -6px; }
   .empty-slot { padding: 20px 12px; text-align: center; color: var(--muted); font-size: 0.82rem; border: 1.5px dashed var(--border); border-radius: var(--radius-sm); }
 
@@ -358,10 +337,19 @@
   .comment-input:focus-visible { outline: none; box-shadow: 0 0 0 4px var(--progress-soft); border-color: color-mix(in srgb, var(--progress) 60%, transparent); }
   .comment-add { flex: 0 0 auto; height: 34px; padding: 0 12px; background: var(--progress-soft); color: var(--progress); font-size: 0.82rem; }
 
+  /* Task Action Buttons with Distinct Red Delete Border */
   .task-actions { display: flex; justify-content: flex-end; gap: 8px; width: 100%; margin-top: 2px; }
   .action { height: 32px; padding: 0 13px; font-weight: 650; font-size: 0.82rem; }
-  .action.delete { background: transparent; color: var(--muted); border: 1px solid var(--border); }
-  .action.delete:hover { background: var(--danger-soft); color: var(--danger); }
+  .action.delete {
+    background: var(--danger-soft);
+    color: var(--danger);
+    border: 1px solid var(--danger);
+  }
+  .action.delete:hover {
+    background: var(--danger);
+    color: #ffffff;
+    border-color: var(--danger);
+  }
   .action.primary { background: var(--accent-soft); color: var(--accent); }
   .action.primary.emphasize { background: var(--accent); color: #fff; }
   .action.done-btn { background: var(--progress); color: #fff; }
@@ -429,7 +417,7 @@
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
   @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
 
-  /* Auth */
+  /* Auth Screen */
   .auth-wrap { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 20px; background: var(--bg); }
   .auth-card { width: min(380px, 100%); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow); padding: 28px 26px; }
   .auth-brand { display: flex; align-items: center; gap: 9px; font-weight: 750; font-size: 1.1rem; letter-spacing: -0.02em; margin-bottom: 6px; }
@@ -445,16 +433,12 @@
   .setup-note { font-size: 0.78rem; color: var(--muted); background: var(--surface-soft); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 16px; line-height: 1.5; }
   .setup-note code { background: color-mix(in srgb, var(--muted) 15%, transparent); padding: 1px 5px; border-radius: 4px; }
 
-  /* Tablet Adjustments */
+  /* Tablet Layout Adjustments */
   @media (max-width: 860px) {
-    #app { height: auto; min-height: 100%; }
-    .board-wrap { overflow: visible; }
-    .board { grid-template-columns: 1fr; height: auto; }
-    .items { max-height: none; overflow-y: visible; }
-    .column { max-height: none; }
+    .board { grid-template-columns: 1fr; }
   }
 
-  /* Mobile Adjustments */
+  /* Mobile Layout Adjustments */
   @media (max-width: 640px) {
     :root { --header-h: 56px; }
     .topbar { padding: 0 14px; }
@@ -467,9 +451,7 @@
     .stat b { font-size: 1rem; }
     .stat span { font-size: 0.68rem; }
 
-    .toolbar { flex-wrap: wrap; padding: 10px 14px; }
-    .composer { width: 100%; order: 1; }
-    .filters { width: 100%; order: 2; }
+    .toolbar { padding: 10px 14px; }
     .btn-primary { height: 44px; }
     input[type="text"], input[type="email"], input[type="password"] { min-height: 44px; }
 
@@ -478,9 +460,8 @@
     .column-head { padding: 11px 12px; }
     .items { padding: 8px; gap: 10px; }
 
-    /* Touch Target Sizing */
+    /* Touch Sizing */
     .task-title-button { padding-block: 4px; }
-    .filter-btn { min-height: 44px; padding-inline: 15px; display: inline-flex; align-items: center; }
     
     .task-actions { 
       display: flex; 
@@ -591,12 +572,6 @@
         <input id="task-title" type="text" autocomplete="off" maxlength="120" placeholder="Add a new task..." aria-label="Task title">
         <button class="btn-primary" type="submit">Add task</button>
       </form>
-      <div class="filters" aria-label="Quick filters">
-        <button class="filter-btn active" type="button" data-filter="all">All</button>
-        <button class="filter-btn" type="button" data-filter="new">New</button>
-        <button class="filter-btn" type="button" data-filter="progress">In progress</button>
-        <button class="filter-btn" type="button" data-filter="completed">Completed</button>
-      </div>
     </div>
 
     <div class="board-wrap">
@@ -804,7 +779,6 @@
       const activeCount = document.getElementById("active-count");
       const doneCount = document.getElementById("done-count");
       const columns = [...document.querySelectorAll(".column")];
-      const filterButtons = [...document.querySelectorAll(".filter-btn")];
       const modalBackdrop = document.getElementById("modal-backdrop");
       const modalDescription = document.getElementById("modal-description");
       const modalPriority = document.getElementById("modal-priority");
@@ -818,7 +792,7 @@
       const heroProgressFill = document.getElementById("hero-progress-fill");
       const toast = document.getElementById("toast");
 
-      let filter = "all", draggedId = null, selectedTaskId = null, pendingAnimation = null, toastTimer;
+      let draggedId = null, selectedTaskId = null, pendingAnimation = null, toastTimer;
       let tasks = [];
       const now = () => Date.now();
 
@@ -1101,8 +1075,7 @@
       function render() {
         Object.values(lists).forEach(list => list.replaceChildren());
         const grouped = { new: [], progress: [], completed: [] };
-        const visible = filter === "all" ? tasks : tasks.filter(t => t.status === filter);
-        visible.forEach(t => grouped[t.status].push(t));
+        tasks.forEach(t => grouped[t.status].push(t));
 
         grouped.new.sort((a, b) => a.createdAt - b.createdAt);
         grouped.progress.sort((a, b) => a.createdAt - b.createdAt);
@@ -1152,12 +1125,6 @@
         });
       });
 
-      filterButtons.forEach(button => button.addEventListener("click", () => {
-        filter = button.dataset.filter;
-        filterButtons.forEach(x => x.classList.toggle("active", x === button));
-        render();
-      }));
-
       document.getElementById("modal-close").onclick = closeModal;
       modalBackdrop.addEventListener("click", e => { if (e.target === modalBackdrop) closeModal(); });
       document.getElementById("modal-save").onclick = () => {
@@ -1195,8 +1162,6 @@
         if (typeof unsubscribeTasks === "function") unsubscribeTasks();
         closeModal();
         tasks = [];
-        filter = "all";
-        filterButtons.forEach(x => x.classList.toggle("active", x.dataset.filter === "all"));
       };
     }
   </script>
