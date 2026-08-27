@@ -113,13 +113,39 @@
   .hero-sub { color: var(--muted); font-size: 0.84rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .topbar-right { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; }
   .icon-btn {
-    width: 38px; height: 38px; padding: 0;
+    width: 44px; height: 44px; padding: 0;
     border: 1px solid var(--border); border-radius: var(--radius-sm);
     background: var(--surface-soft); color: var(--text);
     display: grid; place-items: center; font-size: 1rem;
+    flex: 0 0 auto;
   }
+  .icon-btn svg { width: 18px; height: 18px; display: block; }
   .icon-btn:hover { background: var(--border); }
   .user-chip { color: var(--muted); font-size: 0.82rem; padding-right: 4px; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .hero-band {
+    flex: 0 0 auto;
+    padding: clamp(16px, 3vw, 26px) clamp(14px, 2.5vw, 28px) clamp(10px, 2vw, 16px);
+    background:
+      radial-gradient(circle at 15% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 55%),
+      var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-greeting {
+    margin: 0;
+    font-size: clamp(1.05rem, 2.6vw, 1.35rem);
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+  }
+  .hero-greeting .accent-word { color: var(--accent); }
+  .hero-line {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 0.88rem;
+    max-width: 62ch;
+    line-height: 1.5;
+  }
 
   .stats-row {
     flex: 0 0 auto;
@@ -384,6 +410,9 @@
     :root { --header-h: 56px; }
     .topbar { padding: 0 14px; }
     .hero-sub { display: none; }
+    .hero-band { padding: 14px 14px 10px; }
+    .hero-greeting { font-size: 1.08rem; }
+    .hero-line { font-size: 0.84rem; }
     .stats-row { padding: 10px 14px; gap: 8px; }
     .stat { padding: 8px 10px; flex-direction: column; align-items: flex-start; gap: 2px; }
     .stat b { font-size: 1rem; }
@@ -392,21 +421,30 @@
     .toolbar { flex-wrap: wrap; padding: 10px 14px; }
     .composer { width: 100%; order: 1; }
     .filters { width: 100%; order: 2; }
+    .btn-primary { height: 44px; }
+    input[type="text"], input[type="email"], input[type="password"] { min-height: 44px; }
 
     .board-wrap { padding: 10px 10px 16px; }
     .board { gap: 10px; }
     .column-head { padding: 11px 12px; }
     .items { padding: 8px; }
 
-    .task-actions { display: grid; grid-template-columns: 1fr 1fr; }
-    .task-actions .action { width: 100%; }
-    .comment-form { flex-direction: column; }
-    .comment-add { width: 100%; }
+    /* Touch targets: at least 44px tall on every tappable control */
+    .task-title-button { padding-block: 4px; }
+    .filter-btn { min-height: 44px; padding-inline: 15px; display: inline-flex; align-items: center; }
+    .task-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .task-actions .action { width: 100%; height: 44px; }
+    .comment-form { flex-direction: column; gap: 8px; }
+    .comment-input { min-height: 44px; }
+    .comment-add { width: 100%; height: 44px; }
+    .icon-btn { width: 44px; height: 44px; }
+    .modal-close { width: 44px; height: 44px; }
 
     .modal-backdrop { padding: 0; align-items: flex-end; }
     .modal { width: 100%; max-height: 88dvh; border-radius: 20px 20px 0 0; transform: translateY(100%); }
     .modal-backdrop.open .modal { transform: none; }
     .modal-body { padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+    .modal-save { height: 48px; }
   }
 </style>
 </head>
@@ -451,9 +489,20 @@
       <div class="topbar-right">
         <span class="user-chip" id="user-chip"></span>
         <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle light and dark theme" title="Toggle theme">◐</button>
-        <button id="signout-btn" class="icon-btn" type="button" aria-label="Sign out" title="Sign out">⏻</button>
+        <button id="signout-btn" class="icon-btn" type="button" aria-label="Sign out" title="Sign out">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+        </button>
       </div>
     </header>
+
+    <div class="hero-band">
+      <h1 class="hero-greeting" id="hero-greeting">Good day. Let's make progress<span class="accent-word">.</span></h1>
+      <p class="hero-line" id="hero-line">Small, steady steps beat big, sporadic pushes. Pick one task and start.</p>
+    </div>
 
     <div class="stats-row" aria-label="Board stats">
       <div class="stat"><b id="total-count">0</b><span>Total</span></div>
@@ -542,7 +591,8 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getAuth, onAuthStateChanged, signInWithEmailAndPassword,
-      createUserWithEmailAndPassword, signOut
+      createUserWithEmailAndPassword, signOut,
+      setPersistence, browserLocalPersistence
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, collection, doc, addDoc, updateDoc, deleteDoc,
@@ -594,6 +644,18 @@
     const auth = getAuth(fbApp);
     const db = getFirestore(fbApp);
 
+    // Explicit local persistence: keeps the session alive across tab closes,
+    // browser restarts, and page reloads, until the person taps "Sign out."
+    // (This is the default in most cases, but some browsers/extensions/
+    // privacy modes override it — setting it explicitly makes it reliable.)
+    setPersistence(auth, browserLocalPersistence).catch(err => {
+      console.warn("Could not set auth persistence:", err);
+    });
+
+    const REMEMBERED_EMAIL_KEY = "nexflow-last-email";
+    const rememberedEmail = localStorage.getItem(REMEMBERED_EMAIL_KEY);
+    if (rememberedEmail) authEmail.value = rememberedEmail;
+
     let mode = "signin"; // or "signup"
     authToggleBtn.addEventListener("click", () => {
       mode = mode === "signin" ? "signup" : "signin";
@@ -616,6 +678,7 @@
         } else {
           await createUserWithEmailAndPassword(auth, email, password);
         }
+        localStorage.setItem(REMEMBERED_EMAIL_KEY, email);
       } catch (err) {
         authError.textContent = friendlyAuthError(err.code);
         authError.hidden = false;
@@ -637,27 +700,44 @@
       return map[code] || "Something went wrong. Please try again.";
     }
 
-    signoutBtn.addEventListener("click", () => signOut(auth));
+    let teardownApp = null;
+
+    signoutBtn.addEventListener("click", async () => {
+      signoutBtn.disabled = true;
+      try {
+        await signOut(auth);
+      } finally {
+        signoutBtn.disabled = false;
+      }
+    });
 
     onAuthStateChanged(auth, user => {
       if (user) {
         authScreen.hidden = true;
         appRoot.hidden = false;
         userChip.textContent = user.email || "";
-        startApp({ db, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, serverTimestamp, uid: user.uid });
+        authForm.reset();
+        if (typeof teardownApp === "function") teardownApp();
+        teardownApp = startApp({ db, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, serverTimestamp, uid: user.uid });
       } else {
         appRoot.hidden = true;
         authScreen.hidden = false;
+        if (typeof teardownApp === "function") { teardownApp(); teardownApp = null; }
+        // Keep the remembered email in the field for a fast re-login,
+        // but never keep the password around.
+        authPassword.value = "";
+        const remembered = localStorage.getItem(REMEMBERED_EMAIL_KEY);
+        authEmail.value = remembered || "";
       }
     });
 
     // =================================================================
-    // App logic — runs once auth resolves (or immediately if unconfigured)
+    // App logic — runs once per signed-in session. Returns a teardown
+    // function that unsubscribes listeners and clears in-memory state,
+    // so switching accounts in the same tab never leaks the old user's
+    // tasks or a stale Firestore subscription.
     // =================================================================
     function startApp(fb) {
-      if (window.__taskBoardStarted) return;
-      window.__taskBoardStarted = true;
-
       const composer = document.getElementById("composer");
       const taskTitle = document.getElementById("task-title");
       const lists = { new: document.getElementById("new-list"), progress: document.getElementById("progress-list"), completed: document.getElementById("completed-list") };
@@ -674,6 +754,8 @@
       const modalMeta = document.getElementById("modal-meta");
       const themeToggle = document.getElementById("theme-toggle");
       const heroDate = document.getElementById("hero-date");
+      const heroGreeting = document.getElementById("hero-greeting");
+      const heroLine = document.getElementById("hero-line");
       const toast = document.getElementById("toast");
 
       let filter = "all", draggedId = null, selectedTaskId = null, pendingAnimation = null, toastTimer;
@@ -692,12 +774,42 @@
 
       const formatTime = value => value ? new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(value)) : "";
 
+      function updateHeroCopy() {
+        const hour = new Date().getHours();
+        const timeGreeting = hour < 5 ? "Still up"
+          : hour < 12 ? "Good morning"
+          : hour < 17 ? "Good afternoon"
+          : hour < 21 ? "Good evening"
+          : "Working late";
+
+        const activeCountNow = tasks.filter(t => t.status !== "completed").length;
+        const doneCountNow = tasks.filter(t => t.status === "completed").length;
+        const inProgressNow = tasks.filter(t => t.status === "progress").length;
+
+        heroGreeting.innerHTML = `${timeGreeting}. Let's make progress<span class="accent-word">.</span>`;
+
+        let line;
+        if (tasks.length === 0) {
+          line = "A clean board. Add your first task below and get moving.";
+        } else if (inProgressNow > 0 && doneCountNow === 0) {
+          line = `${inProgressNow} task${inProgressNow === 1 ? "" : "s"} in motion. Keep the momentum going.`;
+        } else if (doneCountNow > 0 && activeCountNow === 0) {
+          line = "Everything's done. Take a moment, then queue up what's next.";
+        } else if (doneCountNow > 0) {
+          line = `${doneCountNow} completed so far today. Small, steady steps beat big, sporadic pushes.`;
+        } else {
+          line = "Small, steady steps beat big, sporadic pushes. Pick one task and start.";
+        }
+        heroLine.textContent = line;
+      }
+
       // ---------------- Data layer (Firestore, with local fallback) ----------------
       let tasksCol = null;
+      let unsubscribeTasks = null;
       if (online) {
         tasksCol = fb.collection(fb.db, "users", fb.uid, "tasks");
         const q = fb.query(tasksCol, fb.orderBy("createdAt", "asc"));
-        fb.onSnapshot(q, snapshot => {
+        unsubscribeTasks = fb.onSnapshot(q, snapshot => {
           tasks = snapshot.docs.map(d => normalizeTask({ id: d.id, ...d.data() }));
           render();
         }, err => {
@@ -954,6 +1066,7 @@
         activeCount.textContent = tasks.filter(t => t.status !== "completed").length;
         doneCount.textContent = tasks.filter(t => t.status === "completed").length;
         pendingAnimation = null;
+        updateHeroCopy();
       }
 
       composer.addEventListener("submit", e => {
@@ -1014,6 +1127,14 @@
       };
 
       heroDate.textContent = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" }).format(new Date());
+
+      return function teardown() {
+        if (typeof unsubscribeTasks === "function") unsubscribeTasks();
+        closeModal();
+        tasks = [];
+        filter = "all";
+        filterButtons.forEach(x => x.classList.toggle("active", x.dataset.filter === "all"));
+      };
     }
   </script>
 </body>
