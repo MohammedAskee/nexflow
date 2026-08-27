@@ -68,7 +68,7 @@
   }
 
   * { box-sizing: border-box; }
-  html, body { height: 100%; }
+  html { height: 100%; }
   body {
     margin: 0;
     min-height: 100vh;
@@ -77,6 +77,8 @@
     background: var(--bg);
     color: var(--text);
     -webkit-font-smoothing: antialiased;
+    display: flex;
+    flex-direction: column;
   }
   button, input, select, textarea { font-family: inherit; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -88,12 +90,17 @@
 
   [hidden] { display: none !important; }
 
-  /* ================= App shell (full viewport) ================= */
+  /* Desktop Viewport Shell */
   #app {
-    height: 100vh;
-    height: 100dvh;
+    min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     flex-direction: column;
+    flex: 1;
+  }
+
+  @media (min-width: 861px) {
+    #app { height: 100vh; height: 100dvh; }
   }
 
   .topbar {
@@ -123,7 +130,7 @@
   .icon-btn:hover { background: var(--border); }
   .user-chip { color: var(--muted); font-size: 0.82rem; padding-right: 4px; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-  /* Dynamic Hero Section Styling */
+  /* Hero Section */
   .hero-band {
     flex: 0 0 auto;
     padding: clamp(16px, 3vw, 24px) clamp(14px, 2.5vw, 28px);
@@ -265,7 +272,7 @@
   }
   .filter-btn.active { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--accent); }
 
-  /* ================= Board ================= */
+  /* Board Area */
   .board-wrap { flex: 1; min-height: 0; overflow: auto; padding: 14px clamp(14px, 2.5vw, 28px) 20px; }
   .board {
     height: 100%;
@@ -338,7 +345,7 @@
   .item.done .title { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1.5px; }
   .label-chip { display: inline-flex; width: fit-content; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 0.68rem; font-weight: 700; margin-top: 4px; }
 
-  /* Timeline (comments) */
+  /* Comments timeline */
   .timeline-wrap { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; border-top: 1px dashed var(--border); }
   .timeline { position: relative; list-style: none; margin: 0; padding: 0 0 0 16px; display: grid; gap: 10px; }
   .timeline::before { content: ""; position: absolute; left: 4px; top: 4px; bottom: 4px; width: 2px; background: linear-gradient(var(--progress), transparent); opacity: 0.35; }
@@ -366,7 +373,7 @@
   @keyframes taskComplete { 0% { opacity: .6; transform: scale(.98); } 55% { opacity: 1; transform: scale(1.012); } 100% { transform: scale(1); } }
   @media (prefers-reduced-motion: reduce) { .item.status-enter, .item.status-complete { animation: none; } }
 
-  /* ================= Modal (task detail) ================= */
+  /* Modal */
   .modal-backdrop {
     position: fixed; inset: 0; z-index: 40;
     background: rgba(10, 12, 16, 0.46);
@@ -411,7 +418,7 @@
   .modal-foot { flex: 0 0 auto; padding: 14px 18px; border-top: 1px solid var(--border); }
   .modal-save { width: 100%; height: 42px; background: var(--accent); color: #fff; font-weight: 700; }
 
-  /* ================= Toast ================= */
+  /* Toast */
   .toast {
     position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom));
     z-index: 50; transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
@@ -422,7 +429,7 @@
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
   @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
 
-  /* ================= Auth screen ================= */
+  /* Auth */
   .auth-wrap { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 20px; background: var(--bg); }
   .auth-card { width: min(380px, 100%); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow); padding: 28px 26px; }
   .auth-brand { display: flex; align-items: center; gap: 9px; font-weight: 750; font-size: 1.1rem; letter-spacing: -0.02em; margin-bottom: 6px; }
@@ -438,13 +445,16 @@
   .setup-note { font-size: 0.78rem; color: var(--muted); background: var(--surface-soft); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 16px; line-height: 1.5; }
   .setup-note code { background: color-mix(in srgb, var(--muted) 15%, transparent); padding: 1px 5px; border-radius: 4px; }
 
-  /* ================= Mobile ================= */
+  /* Tablet Adjustments */
   @media (max-width: 860px) {
-    .board { grid-template-columns: 1fr; }
-    .items { max-height: none; }
+    #app { height: auto; min-height: 100%; }
+    .board-wrap { overflow: visible; }
+    .board { grid-template-columns: 1fr; height: auto; }
+    .items { max-height: none; overflow-y: visible; }
     .column { max-height: none; }
   }
 
+  /* Mobile Adjustments */
   @media (max-width: 640px) {
     :root { --header-h: 56px; }
     .topbar { padding: 0 14px; }
@@ -468,11 +478,10 @@
     .column-head { padding: 11px 12px; }
     .items { padding: 8px; gap: 10px; }
 
-    /* Touch targets: minimum 44px accessible touch areas */
+    /* Touch Target Sizing */
     .task-title-button { padding-block: 4px; }
     .filter-btn { min-height: 44px; padding-inline: 15px; display: inline-flex; align-items: center; }
     
-    /* Fixed mobile task actions spacing bug */
     .task-actions { 
       display: flex; 
       flex-direction: row; 
@@ -490,7 +499,12 @@
     .modal-close { width: 44px; height: 44px; }
 
     .modal-backdrop { padding: 0; align-items: flex-end; }
-    .modal { width: 100%; max-height: 88dvh; border-radius: 20px 20px 0 0; transform: translateY(100%); }
+    .modal { 
+      width: 100%; 
+      max-height: calc(88vh - env(safe-area-inset-bottom)); 
+      border-radius: 20px 20px 0 0; 
+      transform: translateY(100%); 
+    }
     .modal-backdrop.open .modal { transform: none; }
     .modal-body { padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
     .modal-save { height: 48px; }
@@ -528,7 +542,7 @@
     </div>
   </div>
 
-  <!-- ================= APP ================= -->
+  <!-- ================= MAIN APPLICATION ================= -->
   <div id="app" hidden>
     <header class="topbar">
       <div class="topbar-left">
@@ -548,7 +562,6 @@
       </div>
     </header>
 
-    <!-- Enhanced Dynamic Hero Section -->
     <div class="hero-band">
       <div class="hero-header-row">
         <div>
@@ -615,7 +628,7 @@
     </div>
   </div>
 
-  <!-- ================= Task detail modal ================= -->
+  <!-- ================= MODAL ================= -->
   <div id="modal-backdrop" class="modal-backdrop" aria-hidden="true">
     <div id="task-modal" class="modal" role="dialog" aria-modal="true" aria-label="Task details">
       <div class="modal-head">
@@ -649,7 +662,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <!-- ================= Firebase ================= -->
+  <!-- ================= FIREBASE & APP LOGIC ================= -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -851,7 +864,6 @@
         }
         heroLine.textContent = line;
         
-        // Update hero progress bar
         if (heroProgressText && heroProgressFill) {
           heroProgressText.textContent = `${pct}%`;
           heroProgressFill.style.width = `${pct}%`;
