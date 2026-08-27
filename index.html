@@ -90,7 +90,6 @@
 
   [hidden] { display: none !important; }
 
-  /* Fully Fluid Natural Layout Shell */
   #app {
     min-height: 100vh;
     min-height: 100dvh;
@@ -125,7 +124,7 @@
   .icon-btn:hover { background: var(--border); }
   .user-chip { color: var(--muted); font-size: 0.82rem; padding-right: 4px; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-  /* Animated Dynamic Hero Section */
+  /* Playful Interactive Hero Section */
   .hero-band {
     flex: 0 0 auto;
     position: relative;
@@ -137,24 +136,13 @@
     overflow: hidden;
     background: var(--surface);
   }
-  .hero-band::before {
-    content: "";
+  .hero-canvas {
     position: absolute;
-    inset: -50%;
-    background: radial-gradient(circle at 20% 30%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 45%),
-                radial-gradient(circle at 80% 70%, color-mix(in srgb, var(--progress) 15%, transparent), transparent 50%),
-                radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--accent-2) 12%, transparent), transparent 60%);
-    animation: heroGradient 16s ease-in-out infinite alternate;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     pointer-events: none;
     z-index: 0;
-  }
-  @keyframes heroGradient {
-    0% { transform: scale(1) translate(0, 0); }
-    50% { transform: scale(1.08) translate(-2%, 2%); }
-    100% { transform: scale(1) translate(2%, -2%); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .hero-band::before { animation: none; }
   }
 
   .hero-header-row, .hero-progress-container {
@@ -234,7 +222,6 @@
   .stat b { font-size: 1.15rem; letter-spacing: -0.02em; }
   .stat span { color: var(--muted); font-size: 0.78rem; }
 
-  /* Toolbar (Clean composer with filters removed) */
   .toolbar {
     flex: 0 0 auto;
     display: flex;
@@ -271,7 +258,6 @@
     height: 38px;
   }
 
-  /* Board Area */
   .board-wrap {
     padding: 14px clamp(14px, 2.5vw, 28px) 20px;
   }
@@ -349,7 +335,6 @@
   .item.done .title { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1.5px; }
   .label-chip { display: inline-flex; width: fit-content; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 0.68rem; font-weight: 700; margin-top: 4px; }
 
-  /* Comments timeline */
   .timeline-wrap { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; border-top: 1px dashed var(--border); }
   .timeline { position: relative; list-style: none; margin: 0; padding: 0 0 0 16px; display: grid; gap: 10px; }
   .timeline::before { content: ""; position: absolute; left: 4px; top: 4px; bottom: 4px; width: 2px; background: linear-gradient(var(--progress), transparent); opacity: 0.35; }
@@ -363,20 +348,28 @@
   .comment-add { flex: 0 0 auto; height: 34px; padding: 0 12px; background: var(--progress-soft); color: var(--progress); font-size: 0.82rem; }
 
   /* Task Action Buttons */
-  .task-actions { display: flex; justify-content: flex-end; gap: 8px; width: 100%; margin-top: 2px; }
-  .action { height: 32px; padding: 0 13px; font-weight: 650; font-size: 0.82rem; }
-  .action.delete {
+  .task-actions { display: flex; justify-content: flex-end; width: 100%; margin-top: 2px; }
+  
+  /* Icon-Only Subtle Delete Button with Large Touch Area */
+  .icon-action-btn {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid transparent;
+    transition: background 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
+  }
+  .icon-action-btn svg { width: 16px; height: 16px; stroke-width: 2; }
+  .icon-action-btn:hover {
     background: var(--danger-soft);
     color: var(--danger);
-    border: 1px solid var(--danger);
+    border-color: color-mix(in srgb, var(--danger) 30%, transparent);
   }
-  .action.delete:hover {
-    background: var(--danger);
-    color: #ffffff;
-    border-color: var(--danger);
-  }
-  .action.primary { background: var(--accent-soft); color: var(--accent); }
-  .action.primary.emphasize { background: var(--accent); color: #fff; }
 
   .item.status-enter { animation: taskEnter 260ms var(--ease); }
   .item.status-complete { animation: taskComplete 380ms var(--ease) both; }
@@ -384,7 +377,6 @@
   @keyframes taskComplete { 0% { opacity: .6; transform: scale(.98); } 55% { opacity: 1; transform: scale(1.012); } 100% { transform: scale(1); } }
   @media (prefers-reduced-motion: reduce) { .item.status-enter, .item.status-complete { animation: none; } }
 
-  /* Modal */
   .modal-backdrop {
     position: fixed; inset: 0; z-index: 40;
     background: rgba(10, 12, 16, 0.46);
@@ -429,7 +421,6 @@
   .modal-foot { flex: 0 0 auto; padding: 14px 18px; border-top: 1px solid var(--border); }
   .modal-save { width: 100%; height: 42px; background: var(--accent); color: #fff; font-weight: 700; }
 
-  /* Toast */
   .toast {
     position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom));
     z-index: 50; transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
@@ -440,7 +431,6 @@
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
   @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
 
-  /* Auth Screen */
   .auth-wrap { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 20px; background: var(--bg); }
   .auth-card { width: min(380px, 100%); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow); padding: 28px 26px; }
   .auth-brand { display: flex; align-items: center; gap: 9px; font-weight: 750; font-size: 1.1rem; letter-spacing: -0.02em; margin-bottom: 6px; }
@@ -456,7 +446,6 @@
   .setup-note { font-size: 0.78rem; color: var(--muted); background: var(--surface-soft); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 16px; line-height: 1.5; }
   .setup-note code { background: color-mix(in srgb, var(--muted) 15%, transparent); padding: 1px 5px; border-radius: 4px; }
 
-  /* Responsive Adjustments */
   @media (max-width: 860px) {
     .board { grid-template-columns: 1fr; }
   }
@@ -484,15 +473,9 @@
 
     .task-title-button { padding-block: 4px; }
     
-    .task-actions { 
-      display: flex; 
-      flex-direction: row; 
-      gap: 8px; 
-      width: 100%;
-    }
-    .task-actions .action { 
-      flex: 1; 
-      height: 44px; 
+    .icon-action-btn { 
+      min-width: 44px; 
+      min-height: 44px; 
     }
     .comment-form { flex-direction: column; gap: 8px; }
     .comment-input { min-height: 44px; }
@@ -564,7 +547,8 @@
       </div>
     </header>
 
-    <div class="hero-band">
+    <div class="hero-band" id="hero-band">
+      <canvas id="hero-canvas" class="hero-canvas"></canvas>
       <div class="hero-header-row">
         <div>
           <h1 class="hero-greeting" id="hero-greeting">Good day. Let's make progress<span class="accent-word">.</span></h1>
@@ -813,6 +797,84 @@
       const heroProgressFill = document.getElementById("hero-progress-fill");
       const toast = document.getElementById("toast");
 
+      /* Playful Canvas Background */
+      const canvas = document.getElementById("hero-canvas");
+      const heroBand = document.getElementById("hero-band");
+      const ctx = canvas.getContext("2d");
+      let particles = [], animId = null;
+      let mouse = { x: -1000, y: -1000 };
+
+      function initHeroCanvas() {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = heroBand.getBoundingClientRect();
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.scale(dpr, dpr);
+
+        particles = [];
+        const count = Math.min(Math.floor(rect.width / 25), 35);
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            x: Math.random() * rect.width,
+            y: Math.random() * rect.height,
+            vx: (Math.random() - 0.5) * 0.4,
+            vy: (Math.random() - 0.5) * 0.4,
+            r: Math.random() * 3 + 1.5,
+            hue: Math.random() > 0.5 ? 235 : 155
+          });
+        }
+      }
+
+      function drawHeroCanvas() {
+        const rect = heroBand.getBoundingClientRect();
+        ctx.clearRect(0, 0, rect.width, rect.height);
+        
+        const isDark = document.documentElement.dataset.theme === "dark" || 
+                       (!document.documentElement.dataset.theme && window.matchMedia("(prefers-color-scheme: dark)").matches);
+
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+
+          if (p.x < 0) p.x = rect.width;
+          if (p.x > rect.width) p.x = 0;
+          if (p.y < 0) p.y = rect.height;
+          if (p.y > rect.height) p.y = 0;
+
+          const dx = mouse.x - p.x;
+          const dy = mouse.y - p.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 100) {
+            const angle = Math.atan2(dy, dx);
+            p.x -= Math.cos(angle) * 0.6;
+            p.y -= Math.sin(angle) * 0.6;
+          }
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = isDark 
+            ? (p.hue === 235 ? "rgba(130, 144, 245, 0.35)" : "rgba(79, 191, 143, 0.35)")
+            : (p.hue === 235 ? "rgba(79, 95, 224, 0.25)" : "rgba(31, 138, 95, 0.25)");
+          ctx.fill();
+        });
+
+        animId = requestAnimationFrame(drawHeroCanvas);
+      }
+
+      heroBand.addEventListener("mousemove", e => {
+        const rect = heroBand.getBoundingClientRect();
+        mouse.x = e.clientX - rect.left;
+        mouse.y = e.clientY - rect.top;
+      });
+      heroBand.addEventListener("mouseleave", () => {
+        mouse.x = -1000;
+        mouse.y = -1000;
+      });
+
+      window.addEventListener("resize", initHeroCanvas);
+      initHeroCanvas();
+      drawHeroCanvas();
+
       let draggedId = null, selectedTaskId = null, pendingAnimation = null, toastTimer;
       let tasks = [];
       const now = () => Date.now();
@@ -979,11 +1041,13 @@
         selectedTaskId = null;
       }
 
-      function createAction(label, className, handler) {
+      function createIconDeleteButton(handler) {
         const button = document.createElement("button");
         button.type = "button";
-        button.className = `action ${className}`;
-        button.textContent = label;
+        button.className = "icon-action-btn";
+        button.setAttribute("aria-label", "Delete task");
+        button.title = "Delete task";
+        button.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>`;
         button.onclick = handler;
         return button;
       }
@@ -1033,14 +1097,10 @@
 
         if (task.status === "progress") {
           li.append(buildTimeline(task));
-          /* Buttons removed for In Progress section */
         } else if (task.status === "new") {
           const actions = document.createElement("div");
           actions.className = "task-actions";
-          actions.append(
-            createAction("Delete", "delete", () => removeTask(task.id)),
-            createAction("Start", "primary emphasize", () => setStatus(task.id, "progress"))
-          );
+          actions.append(createIconDeleteButton(() => removeTask(task.id)));
           li.append(actions);
         }
         return li;
@@ -1113,7 +1173,6 @@
         });
 
         totalCount.textContent = tasks.length;
-        /* Active count now strictly equals only tasks in the progress state */
         activeCount.textContent = grouped.progress.length;
         doneCount.textContent = grouped.completed.length;
         pendingAnimation = null;
@@ -1175,6 +1234,8 @@
 
       return function teardown() {
         if (typeof unsubscribeTasks === "function") unsubscribeTasks();
+        if (animId) cancelAnimationFrame(animId);
+        window.removeEventListener("resize", initHeroCanvas);
         closeModal();
         tasks = [];
       };
