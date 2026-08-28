@@ -676,7 +676,7 @@
       appId: "1:35258272928:web:1d60b19635d8eba0688dc5"
     };
 
-    const isConfigured = firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("YOUR_");
+    const isConfigured = Boolean(firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("YOUR_"));
 
     const authScreen = document.getElementById("auth-screen");
     const appRoot = document.getElementById("app");
@@ -693,28 +693,31 @@
     const userChip = document.getElementById("user-chip");
     const signoutBtn = document.getElementById("signout-btn");
 
-    authScreen.hidden = false;
+    const REMEMBERED_EMAIL_KEY = "nexflow-last-email";
+    let mode = "signin";
+    let teardownApp = null;
+    let auth = null;
+    let db = null;
 
     if (!isConfigured) {
       configNote.hidden = false;
       authForm.querySelectorAll("input, button").forEach(el => el.disabled = true);
+      authScreen.hidden = false;
+      appRoot.hidden = true;
       startApp(null);
-      throw new Error("Firebase not configured — fill in firebaseConfig in index.html.");
+    } else {
+      const fbApp = initializeApp(firebaseConfig);
+      auth = getAuth(fbApp);
+      db = getFirestore(fbApp);
+
+      setPersistence(auth, browserLocalPersistence).catch(err => {
+        console.warn("Auth persistence failed:", err);
+      });
     }
 
-    const fbApp = initializeApp(firebaseConfig);
-    const auth = getAuth(fbApp);
-    const db = getFirestore(fbApp);
-
-    setPersistence(auth, browserLocalPersistence).catch(err => {
-      console.warn("Could not set auth persistence:", err);
-    });
-
-    const REMEMBERED_EMAIL_KEY = "nexflow-last-email";
     const rememberedEmail = localStorage.getItem(REMEMBERED_EMAIL_KEY);
     if (rememberedEmail) authEmail.value = rememberedEmail;
 
-    let mode = "signin";
     authToggleBtn.addEventListener("click", () => {
       mode = mode === "signin" ? "signup" : "signin";
       authSub.textContent = mode === "signin" ? "Sign in to your board." : "Create an account to get started.";
@@ -722,14 +725,35 @@
       authToggleText.textContent = mode === "signin" ? "New here?" : "Already have an account?";
       authToggleBtn.textContent = mode === "signin" ? "Create an account" : "Sign in";
       authError.hidden = true;
+      authError.textContent = "";
     });
+
+    function friendlyAuthError(code) {
+      const map = {
+        "auth/invalid-email": "Please enter a valid email address.",
+        "auth/user-not-found": "No account found with this email.",
+        "auth/wrong-password": "Incorrect password. Please try again.",
+        "auth/invalid-credential": "Invalid email or password.",
+        "auth/email-already-in-use": "An account already exists with this email.",
+        "auth/weak-password": "Password must be at least 6 characters.",
+        "auth/too-many-requests": "Too many failed attempts. Please try again later.",
+        "auth/network-request-failed": "Network connection error. Check your Internet."
+      };
+      return map[code] || "An unexpected error occurred. Please try again.";
+    }
 
     authForm.addEventListener("submit", async e => {
       e.preventDefault();
+      if (!auth) return;
+
       authError.hidden = true;
+      authError.textContent = "";
       authCard.dataset.busy = "true";
+      authSubmit.disabled = true;
+
       const email = authEmail.value.trim();
       const password = authPassword.value;
+
       try {
         if (mode === "signin") {
           await signInWithEmailAndPassword(auth, email, password);
@@ -742,50 +766,53 @@
         authError.hidden = false;
       } finally {
         authCard.dataset.busy = "false";
+        authSubmit.disabled = false;
       }
     });
 
-    function friendlyAuthError(code) {
-      const map = {
-        "auth/invalid-email": "That email address doesn't look right.",
-        "auth/user-not-found": "No account found with that email.",
-        "auth/wrong-password": "Incorrect password.",
-        "auth/invalid-credential": "Incorrect email or password.",
-        "auth/email-already-in-use": "An account already exists with that email.",
-        "auth/weak-password": "Password should be at least 6 characters.",
-        "auth/too-many-requests": "Too many attempts. Try again in a moment."
-      };
-      return map[code] || "Something went wrong. Please try again.";
-    }
-
-    let teardownApp = null;
-
     signoutBtn.addEventListener("click", async () => {
+      if (!auth) return;
       signoutBtn.disabled = true;
       try {
         await signOut(auth);
+      } catch (err) {
+        console.error("Logout failed:", err);
       } finally {
         signoutBtn.disabled = false;
       }
     });
 
-    onAuthStateChanged(auth, user => {
-      if (user) {
-        authScreen.hidden = true;
-        appRoot.hidden = false;
-        userChip.textContent = user.email || "";
-        authForm.reset();
-        if (typeof teardownApp === "function") teardownApp();
-        teardownApp = startApp({ db, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, serverTimestamp, uid: user.uid });
-      } else {
-        appRoot.hidden = true;
-        authScreen.hidden = false;
-        if (typeof teardownApp === "function") { teardownApp(); teardownApp = null; }
-        authPassword.value = "";
-        const remembered = localStorage.getItem(REMEMBERED_EMAIL_KEY);
-        authEmail.value = remembered || "";
-      }
-    });
+    if (auth) {
+      onAuthStateChanged(auth, user => {
+        if (user) {
+          authScreen.hidden = true;
+          appRoot.hidden = false;
+          userChip.textContent = user.email || "";
+          authForm.reset();
+          authError.hidden = true;
+
+          if (typeof teardownApp === "function") teardownApp();
+
+          teardownApp = startApp({
+            db, collection, doc, addDoc, updateDoc, deleteDoc,
+            onSnapshot, query, orderBy, serverTimestamp, uid: user.uid
+          });
+        } else {
+          appRoot.hidden = true;
+          authScreen.hidden = false;
+          userChip.textContent = "";
+
+          if (typeof teardownApp === "function") {
+            teardownApp();
+            teardownApp = null;
+          }
+
+          authPassword.value = "";
+          const remembered = localStorage.getItem(REMEMBERED_EMAIL_KEY);
+          authEmail.value = remembered || "";
+        }
+      });
+    }
 
     function startApp(fb) {
       const composer = document.getElementById("composer");
@@ -891,7 +918,7 @@
       const now = () => Date.now();
 
       const LOCAL_KEY = "nexflow-offline-cache";
-      const online = !!fb;
+      const online = Boolean(fb && fb.db);
 
       function showToast(message) {
         toast.textContent = message;
